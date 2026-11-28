@@ -15,10 +15,11 @@
     "**/.git",
     "**/node_modules",
     "**/dist",
-    "**/pnpm-lock.yaml",
+    "**/package-lock.json",
     "index.js",
     "kernel.js",
-    "index.css"
+    "index.css",
+    "dev-refs"
   ],
   "typescript": {
     "quoteStyle": "preferDouble",

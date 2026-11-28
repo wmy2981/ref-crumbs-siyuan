@@ -4,12 +4,12 @@ This file provides guidance to coding agents when working with code in this repo
 
 ## Build & dev loop
 
-- `npm run build` — webpack production build. Outputs the plugin package root `dist/` plus the bazaar asset `package.zip` in the repo root.
-- `npm run dev` — webpack watch mode, but it emits `index.js` / `index.css` / `i18n/` to the repo root: only `npm run build` fills `dist/`.
+- `npm run build` — Vite production build. Outputs the plugin package root `dist/` plus the bazaar asset `package.zip` in the repo root.
+- `npm run dev` — Vite watch mode, but it emits `index.js` / `index.css` / `i18n/` to the repo root: only `npm run build` fills `dist/`.
 - Build artifacts are gitignored (`dist/`, `package.zip`, `index.js`, `index.css`, `/i18n`) — after a build the SiYuan instance picks it up via the symlink `<workspace>/data/plugins/ref-crumbs-siyuan` → `dist/`; reload the plugin in SiYuan (disable/enable or restart) to see changes.
-- There are no tests and no type checking: esbuild-loader only strips types and `tsc` runs in no script or CI job. `npm run lint` (eslint --fix) and `npm run format` (dprint) are the only checks; `npm run format:check` verifies without writing.
+- There are no tests and no type checking: Vite/Rolldown only strips types and `tsc` runs in no script or CI job. `npm run lint` (eslint --fix) and `npm run format` (dprint) are the only checks; `npm run format:check` verifies without writing.
 - Format only the files you touched. dprint mandates LF while the working tree is checked out with CRLF, and several committed files (README bullet style, `scripts/*.mjs` import order) are not dprint-clean — a repo-wide `npm run format` rewrites unrelated files.
-- npm is the package manager in practice (`package-lock.json`, `npm ci` in CI) even though `package.json` declares `packageManager: pnpm`.
+- npm is the package manager (`package-lock.json`, `npm ci` in CI).
 - This is a pure frontend plugin: no kernel plugin, no kernel.js, do not add one unless the feature really needs it.
 
 ## Source conventions

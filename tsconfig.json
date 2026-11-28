@@ -3,7 +3,12 @@
     "noImplicitAny": true,
     "module": "commonjs",
     "target": "es6",
-    "strictNullChecks": false
+    "strictNullChecks": false,
+    "skipLibCheck": true,
+    "lib": [
+      "es2019",
+      "dom"
+    ]
   },
   "include": [
     "src/**/*.ts"
