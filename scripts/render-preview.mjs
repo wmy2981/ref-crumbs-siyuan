@@ -7,12 +7,15 @@
 //
 // 这张图是扁平配色的特性宣传图，调色板量化几乎无损，能把体积压到 1/5。
 //
-// 首次使用前需要下载 Chromium：npx playwright install chromium。
+// 首次使用前需要下载 Chromium：pnpm exec playwright install chromium。
 import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {fileURLToPath, pathToFileURL} from "node:url";
+import {
+    fileURLToPath,
+    pathToFileURL,
+} from "node:url";
 import sharp from "sharp";
 
 const EXPECTED_WIDTH = 1024;
@@ -25,7 +28,7 @@ const pngPath = path.join(root, "assets", "preview.png");
 const playwrightCli = path.join(root, "node_modules", "playwright", "cli.js");
 
 if (!fs.existsSync(playwrightCli)) {
-    console.error(`Playwright not found at ${path.relative(root, playwrightCli)}; run npm install first.`);
+    console.error(`Playwright not found at ${path.relative(root, playwrightCli)}; run pnpm install first.`);
     process.exit(1);
 }
 
@@ -34,7 +37,9 @@ const width = /body\s*\{[^}]*?width:\s*(\d+)px/s.exec(html)?.[1];
 const height = /body\s*\{[^}]*?height:\s*(\d+)px/s.exec(html)?.[1];
 
 if (width !== String(EXPECTED_WIDTH) || height !== String(EXPECTED_HEIGHT)) {
-    console.error(`assets/preview.html declares ${width}x${height}; the marketplace expects ${EXPECTED_WIDTH}x${EXPECTED_HEIGHT}`);
+    console.error(
+        `assets/preview.html declares ${width}x${height}; the marketplace expects ${EXPECTED_WIDTH}x${EXPECTED_HEIGHT}`,
+    );
     process.exit(1);
 }
 
@@ -55,7 +60,7 @@ try {
             shotPath,
         ], {stdio: ["ignore", "ignore", "inherit"]});
     } catch {
-        throw new Error("Screenshot failed; if Chromium is missing, run: npx playwright install chromium");
+        throw new Error("Screenshot failed; if Chromium is missing, run: pnpm exec playwright install chromium");
     }
 
     const metadata = await sharp(shotPath).metadata();
@@ -69,7 +74,9 @@ try {
         .png({compressionLevel: 9, palette: true, quality: 92, effort: 10})
         .toBuffer();
     if (optimized.length > MAX_BYTES) {
-        throw new Error(`The compressed preview is ${optimized.length} bytes, over the marketplace limit of ${MAX_BYTES}`);
+        throw new Error(
+            `The compressed preview is ${optimized.length} bytes, over the marketplace limit of ${MAX_BYTES}`,
+        );
     }
 
     fs.writeFileSync(pngPath, optimized);
