@@ -2,225 +2,228 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>Ref Crumbs preview</title>
+<title>Ref Crumbs · 预览</title>
+<!--PREVIEW_STYLES-->
 <style>
-  /* 思源 daylight 主题的真实取值（app/appearance/themes/daylight/theme.css） */
-  :root {
-    --b3-theme-background: #fff;
-    --b3-theme-surface: #f6f6f6;
-    --b3-theme-surface-lighter: #e0e0e0;
-    --b3-theme-on-background: #222;
-    --b3-theme-on-surface: #5f6368;
-    --b3-theme-on-surface-light: rgba(95, 99, 104, .68);
-    --b3-list-hover: rgba(0, 0, 0, .075);
-    --b3-dialog-shadow: 0 8px 24px rgba(0, 0, 0, .2);
-    --b3-protyle-inline-mark-background: rgb(252, 212, 126);
-    --b3-protyle-inline-mark-color: #202124;
-    --b3-font-family: Arial, "Microsoft YaHei", sans-serif;
-  }
+    /* 预览画布固定 1024x768；思源本体样式、图标与 src/index.scss 由 render-preview.mjs 自动注入。 */
+    body {
+        width: 1024px;
+        height: 768px;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        position: relative;
+        background-color: var(--b3-body-background, var(--b3-theme-surface));
+    }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1024px; height: 768px; overflow: hidden; }
-  body {
-    font-family: var(--b3-font-family);
-    font-size: 14px;
-    color: var(--b3-theme-on-background);
-    background: linear-gradient(155deg, #F5F8FD 0%, #E9EFF8 58%, #E3EAF5 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
+    .toolbar {
+        padding-left: 5px;
+        width: 100%;
+    }
 
-  /* ---------- 思源窗口 ---------- */
-  .window {
-    position: relative;
-    width: 960px;
-    height: 680px;
-    background: var(--b3-theme-background);
-    border: 1px solid var(--b3-theme-surface-lighter);
-    border-radius: 8px;
-    box-shadow: 0 20px 50px rgba(28, 48, 90, .18);
-    overflow: hidden;
-  }
+    .layout {
+        display: flex;
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+    }
 
-  .titlebar {
-    height: 40px; display: flex; align-items: center; padding: 0 14px;
-    background: var(--b3-theme-surface);
-    border-bottom: 1px solid var(--b3-theme-surface-lighter);
-  }
-  .brand { display: flex; align-items: center; font-size: 12.5px; color: var(--b3-theme-on-surface); }
-  .brand-mark {
-    width: 18px; height: 18px; border-radius: 4px; margin-right: 8px;
-    background: linear-gradient(135deg, #3D7EC2, #2A5FA0);
-    color: #fff; font-size: 10px; font-weight: 700;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .titlebar .spacer { flex: 1; }
-  .toolicons { display: flex; gap: 14px; align-items: center; }
-  .toolicons svg { width: 15px; height: 15px; stroke: var(--b3-theme-on-surface-light); fill: none; stroke-width: 1.7; }
+    .layout__center {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background-color: var(--b3-theme-background);
+        border-radius: var(--b3-border-radius-b);
+        overflow: hidden;
+        position: relative;
+    }
 
-  .tabbar { height: 34px; display: flex; align-items: flex-end; background: var(--b3-theme-surface);
-            border-bottom: 1px solid var(--b3-theme-surface-lighter); }
-  .tab {
-    display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 16px;
-    font-size: 12.5px; color: var(--b3-theme-on-background); background: var(--b3-theme-background);
-    border-right: 1px solid var(--b3-theme-surface-lighter);
-    border-top: 1px solid var(--b3-theme-surface-lighter);
-  }
-  .tab svg { width: 13px; height: 13px; stroke: var(--b3-theme-on-surface); fill: none; stroke-width: 1.7; }
+    .layout-tab-bar {
+        display: flex;
+        width: 100%;
+        box-sizing: border-box;
+    }
 
-  /* ---------- 编辑器正文：搜索面板浮在正文之上 ---------- */
-  .editor { position: absolute; inset: 74px 0 0 0; padding: 32px 48px 0; }
-  .protyle-title { font-size: 24px; font-weight: 600; line-height: 1.4; }
-  .editor h2 { font-size: 17px; font-weight: 600; line-height: 1.6; margin-top: 8px; }
-  .editor p { line-height: 1.9; }
-  .typing { display: flex; align-items: center; }
-  .caret { display: inline-block; width: 1.5px; height: 17px; background: #3575f0; margin-left: 1px; }
-  .editor mark { background: var(--b3-protyle-inline-mark-background); color: var(--b3-protyle-inline-mark-color); }
+    .protyle-breadcrumb {
+        flex-shrink: 0;
+    }
 
-  /* ---------- (( 引用搜索面板（.protyle-hint，尺寸与样式同思源） ---------- */
-  .hint {
-    position: absolute; left: 48px; top: 258px;
-    width: 366px; min-width: 320px; max-width: 50vw;
-    max-height: min(402px, 40vh);
-    padding: 8px 0;
-    display: flex; flex-direction: column;
-    background: var(--b3-theme-background);
-    border: 1px solid var(--b3-theme-surface-lighter);
-    border-radius: 12px;
-    box-shadow: var(--b3-dialog-shadow);
-    overflow: auto;
-  }
-  /* .b3-list-item.b3-list-item--two */
-  .hint-item {
-    width: calc(100% - 16px); margin: 1px 8px; padding: 0 4px;
-    min-height: 28px; line-height: 28px;
-    border: 0; text-align: left; background: transparent;
-    color: var(--b3-theme-on-background); font-family: inherit; font-size: 14px;
-    border-radius: 4px;
-  }
-  .hint-item--focus { background: var(--b3-list-hover); }
-  .hint-first { display: flex; align-items: center; }
-  .hint-first svg {
-    width: 16px; height: 16px; padding: 0 1px; margin-right: 4px; flex-shrink: 0;
-    stroke: var(--b3-theme-on-surface); fill: none; stroke-width: 1.6;
-  }
-  .hint-text {
-    flex: 1; word-break: break-all; overflow: hidden; text-overflow: ellipsis;
-    -webkit-line-clamp: 1; -webkit-box-orient: vertical; display: -webkit-box;
-  }
-  /* .b3-list-item__meta.b3-list-item__showall（--two 下 line-height 为 18px） */
-  .hint-meta { font-size: .75rem; line-height: 18px; word-break: break-all; color: var(--b3-theme-on-surface); }
+    .editor-area {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        padding: 28px 96px 0;
+        font-size: 16px;
+        line-height: 1.7;
+        color: var(--b3-theme-on-background);
+        overflow: hidden;
+    }
 
-  /* 插件追加的标题层级面包屑：与 hPath 同字号同灰阶 */
-  .crumb { display: inline; margin-left: 6px; user-select: none; overflow-wrap: anywhere; }
-  .crumb-item { display: inline-block; max-width: 100%; }
-  .crumb-marker { font-weight: 500; color: var(--b3-theme-on-surface-light); margin-right: 2px; }
-  .crumb-name { color: var(--b3-theme-on-surface-light); }
-  .crumb-sep { color: var(--b3-theme-on-surface-light); padding: 0 2px; }
+    .editor-area__title {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.4;
+        margin-bottom: 14px;
+    }
 
-  /* ---------- 标注（说明性叠加层，非界面的一部分） ---------- */
-  .anno {
-    position: absolute; left: 440px; width: 232px; transform: translateY(-50%);
-    padding: 12px 16px; background: #fff;
-    border: 1px solid #d6e2f7; border-radius: 10px;
-    box-shadow: 0 8px 22px rgba(28, 48, 90, .10);
-  }
-  .anno-title { font-size: 14px; font-weight: 600; color: #2A5FA0; }
-  .anno-desc { font-size: 12px; color: #6E7E96; line-height: 1.7; margin-top: 3px; }
-  .leader { position: absolute; height: 1.5px; background: #3575f0; }
-  .leader-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #3575f0; }
+    .editor-area h2 {
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.5;
+        margin: 18px 0 8px;
+    }
+
+    .editor-area p {
+        margin: 6px 0;
+    }
+
+    .editor-area__typing {
+        display: flex;
+        align-items: center;
+    }
+
+    .editor-area__caret {
+        display: inline-block;
+        width: 1.5px;
+        height: 18px;
+        background-color: var(--b3-theme-primary);
+        margin-left: 1px;
+    }
+
+    /* 思源 (( 块引用搜索浮层（.protyle-hint.hint--menu），紧贴在触发行正下方 */
+    .preview-hint {
+        position: fixed;
+        left: 142px;
+        top: 336px;
+        width: 540px;
+        max-height: 380px;
+        display: flex;
+        flex-direction: column;
+        z-index: 20;
+    }
+
+    .preview-hint .b3-list-item {
+        width: calc(100% - 16px);
+        box-sizing: border-box;
+    }
+
+    .preview-hint mark {
+        background-color: var(--b3-protyle-inline-mark-background);
+        color: var(--b3-protyle-inline-mark-color);
+    }
+
+    .status {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .status__counter {
+        margin-left: auto;
+        display: flex;
+        gap: 12px;
+        padding-right: 8px;
+    }
 </style>
 </head>
-<body>
-  <div class="window">
-    <div class="titlebar">
-      <div class="brand"><span class="brand-mark">#</span>产品手册</div>
-      <div class="spacer"></div>
-      <div class="toolicons">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>
-        <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/></svg>
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
-      </div>
+<body class="body--win32 fn__flex-column">
+<div id="toolbar" class="toolbar fn__flex">
+    <div class="toolbar__item"><span class="toolbar__text">SiYuan</span><svg class="toolbar__svg"><use xlink:href="#iconDown"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconCloudSucc"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconCalendarPlus"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconRiffCard"></use></svg></div>
+    <div class="toolbar__item toolbar__item--disabled"><svg><use xlink:href="#iconBack"></use></svg></div>
+    <div class="toolbar__item toolbar__item--disabled"><svg><use xlink:href="#iconForward"></use></svg></div>
+    <div id="drag" class="fn__flex-1 fn__ellipsis">版本发布复盘</div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconPlugin"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconTerminal"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconSearch"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconLight"></use></svg></div>
+    <div class="toolbar__item"><svg><use xlink:href="#iconMore"></use></svg></div>
+    <div class="fn__flex">
+        <div class="toolbar__item toolbar__item--win"><svg><use xlink:href="#iconMin"></use></svg></div>
+        <div class="toolbar__item toolbar__item--win"><svg><use xlink:href="#iconMax"></use></svg></div>
+        <div class="toolbar__item toolbar__item--win toolbar__item--close"><svg><use xlink:href="#iconClose"></use></svg></div>
     </div>
-
-    <div class="tabbar">
-      <div class="tab">
-        <svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5"/></svg>
-        版本发布复盘
-      </div>
+</div>
+<div class="layout">
+    <div class="dock">
+        <div class="dock__item dock__item--active"><svg><use xlink:href="#iconFiles"></use></svg></div>
+        <div class="dock__item"><svg><use xlink:href="#iconOutline"></use></svg></div>
+        <div class="dock__item"><svg><use xlink:href="#iconInbox"></use></svg></div>
+        <div class="dock__split"></div>
+        <div class="dock__item"><svg><use xlink:href="#iconBookmark"></use></svg></div>
+        <div class="dock__item"><svg><use xlink:href="#iconTag"></use></svg></div>
+        <div class="dock__split"></div>
+        <div class="dock__item"><svg><use xlink:href="#iconSparkles"></use></svg></div>
+        <div class="dock__item"><svg><use xlink:href="#iconGraph"></use></svg></div>
     </div>
-
-    <div class="editor">
-      <div class="protyle-title">版本发布复盘</div>
-      <p>本次发布按灰度计划推进，先覆盖内部账号，再逐步放量到全量用户。</p>
-      <h2>灰度阶段</h2>
-      <p>第一轮灰度观察 24 小时，错误率与延迟均在预期范围内，未发现阻塞性问题。</p>
-      <p class="typing">第二轮迭代上线总结（<span class="caret"></span></p>
-      <p>放量到 20% 之后，重点观察接口成功率与客户端崩溃率两项指标，任何一项超过阈值都要立即暂停放量。</p>
-      <p>值班同学需在每次放量前确认监控面板与告警通道正常，回滚预案全程保持可用，触发条件与执行步骤见应急响应一节。</p>
-      <p>发布窗口避开业务高峰，本次选择在周二凌晨进行，灰度节奏与上一个版本保持一致。</p>
-      <h2>观察指标</h2>
-      <p>接口成功率维持在 99.95% 以上，客户端崩溃率与上一版本持平，长尾延迟没有明显变化。</p>
-      <p>用户反馈渠道未收到与本次发布相关的异常反馈，客服侧的工单量也在正常波动区间内。</p>
-      <h2>结论</h2>
-      <p>本轮发布未触发回滚，各阶段耗时与预期基本一致，后续可以把观察窗口从 24 小时缩短到 12 小时。</p>
-    </div>
-
-    <!-- (( 引用搜索面板：块内容 + 文档路径 + 插件追加的标题层级面包屑 -->
-    <div class="hint">
-      <div class="hint-item hint-item--focus">
-        <div class="hint-first">
-          <svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>
-          <span class="hint-text"><mark>第二轮迭代上线总结</mark></span>
+    <div class="layout__center">
+        <ul class="layout-tab-bar fn__flex">
+            <li class="item item--focus">
+                <svg class="item__graphic"><use xlink:href="#iconFile"></use></svg>
+                <span class="item__text">版本发布复盘</span>
+                <span class="item__close"><svg><use xlink:href="#iconClose"></use></svg></span>
+            </li>
+        </ul>
+        <div class="protyle-breadcrumb">
+            <div class="protyle-breadcrumb__bar">
+                <span class="protyle-breadcrumb__item"><svg><use xlink:href="#iconFile"></use></svg><span class="protyle-breadcrumb__text">产品手册</span></span>
+                <svg class="protyle-breadcrumb__arrow"><use xlink:href="#iconRight"></use></svg>
+                <span class="protyle-breadcrumb__item protyle-breadcrumb__item--active"><span class="protyle-breadcrumb__text">版本发布复盘</span></span>
+            </div>
+            <span class="protyle-breadcrumb__space"></span>
         </div>
-        <div class="hint-meta">产品手册/版本发布/复盘/<span class="crumb" id="crumb1"><span class="crumb-item"><span class="crumb-marker">##</span><span class="crumb-name">里程碑复盘</span><span class="crumb-sep">·</span></span><span class="crumb-item"><span class="crumb-marker">###</span><span class="crumb-name">第二轮迭代</span></span></span></div>
-      </div>
-
-      <div class="hint-item">
-        <div class="hint-first">
-          <svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>
-          <span class="hint-text">灰度<mark>放量</mark>到 20% 的观察指标</span>
+        <div class="editor-area">
+            <div class="editor-area__title">版本发布复盘</div>
+            <p>本次发布按灰度计划推进，先覆盖内部账号，再逐步放量到全量用户。</p>
+            <h2>灰度阶段</h2>
+            <p>第一轮灰度观察 24 小时，错误率与延迟均在预期范围内，未发现阻塞性问题。</p>
+            <p class="editor-area__typing">参考上次的复盘记录：((灰度<span class="editor-area__caret"></span></p>
+            <p>放量到 20% 之后，重点观察接口成功率与客户端崩溃率两项指标，任何一项超过阈值都要立即暂停放量。</p>
+            <h2>观察指标</h2>
+            <p>接口成功率维持在 99.95% 以上，客户端崩溃率与上一版本持平，长尾延迟没有明显变化。</p>
         </div>
-        <div class="hint-meta">产品手册/版本发布/灰度/<span class="crumb"><span class="crumb-item"><span class="crumb-marker">##</span><span class="crumb-name">灰度策略</span><span class="crumb-sep">·</span></span><span class="crumb-item"><span class="crumb-marker">###</span><span class="crumb-name">放量观察</span></span></span></div>
-      </div>
+    </div>
+</div>
+<div id="status" class="status fn__flex">
+    <span class="status__msg">已同步</span>
+    <span class="status__counter"><span>486 字</span><span>12 块</span></span>
+</div>
 
-      <div class="hint-item">
-        <div class="hint-first">
-          <svg viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/></svg>
-          <span class="hint-text">回滚预案与触发条件</span>
+<!-- 思源真实 (( 块引用搜索浮层 + 本插件追加的标题层级面包屑 -->
+<div class="protyle-hint b3-list b3-list--background hint--menu preview-hint">
+    <button class="b3-list-item b3-list-item--two b3-list-item--focus" type="button">
+        <div class="b3-list-item__first">
+            <svg class="b3-list-item__graphic"><use xlink:href="#iconParagraph"></use></svg>
+            <span class="b3-list-item__text"><mark>灰度</mark>放量到 20% 的观察指标与阈值说明</span>
         </div>
-        <div class="hint-meta">产品手册/运维/应急/<span class="crumb"><span class="crumb-item"><span class="crumb-marker">##</span><span class="crumb-name">应急响应</span><span class="crumb-sep">·</span></span><span class="crumb-item"><span class="crumb-marker">###</span><span class="crumb-name">回滚预案</span></span></span></div>
-      </div>
-    </div>
-
-    <!-- 引出线锚定第一条结果的面包屑右缘，坐标在渲染时计算 -->
-    <span class="leader-dot" id="leaderDot"></span>
-    <span class="leader" id="leaderLine"></span>
-    <div class="anno" id="anno">
-      <div class="anno-title">标题层级面包屑</div>
-      <div class="anno-desc">在文档路径之后追加块所处的 h2 – h6 章节位置</div>
-    </div>
-  </div>
-
-<script>
-  const windowBox = document.querySelector(".window").getBoundingClientRect();
-  const crumbBox = document.querySelector("#crumb1").getBoundingClientRect();
-  const annoBox = document.querySelector("#anno").getBoundingClientRect();
-  const centerY = crumbBox.top - windowBox.top + crumbBox.height / 2;
-  const startX = crumbBox.right - windowBox.left + 8;
-  const endX = annoBox.left - windowBox.left - 10;
-
-  const dot = document.querySelector("#leaderDot");
-  dot.style.left = (startX - 3.5) + "px";
-  dot.style.top = (centerY - 3.5) + "px";
-
-  const line = document.querySelector("#leaderLine");
-  line.style.left = startX + "px";
-  line.style.width = Math.max(0, endX - startX) + "px";
-  line.style.top = (centerY - 0.75) + "px";
-
-  document.querySelector("#anno").style.top = centerY + "px";
-</script>
+        <div class="b3-list-item__meta b3-list-item__showall">产品手册/版本发布/复盘<span class="ref-crumbs__crumbs"><span class="ref-crumbs__item"><span class="ref-crumbs__marker">##</span><span class="ref-crumbs__name">里程碑复盘</span><span class="ref-crumbs__sep">·</span></span><span class="ref-crumbs__item"><span class="ref-crumbs__marker">###</span><span class="ref-crumbs__name">第二轮灰度</span></span></span></div>
+    </button>
+    <button class="b3-list-item b3-list-item--two" type="button">
+        <div class="b3-list-item__first">
+            <svg class="b3-list-item__graphic"><use xlink:href="#iconParagraph"></use></svg>
+            <span class="b3-list-item__text">第一轮<mark>灰度</mark>观察 24 小时，错误率与延迟均在预期范围内</span>
+        </div>
+        <div class="b3-list-item__meta b3-list-item__showall">产品手册/版本发布/灰度<span class="ref-crumbs__crumbs"><span class="ref-crumbs__item"><span class="ref-crumbs__marker">##</span><span class="ref-crumbs__name">灰度策略</span><span class="ref-crumbs__sep">·</span></span><span class="ref-crumbs__item"><span class="ref-crumbs__marker">###</span><span class="ref-crumbs__name">放量观察</span></span></span></div>
+    </button>
+    <button class="b3-list-item b3-list-item--two" type="button">
+        <div class="b3-list-item__first">
+            <svg class="b3-list-item__graphic"><use xlink:href="#iconParagraph"></use></svg>
+            <span class="b3-list-item__text"><mark>灰度</mark>异常回滚预案与值班响应步骤</span>
+        </div>
+        <div class="b3-list-item__meta b3-list-item__showall">产品手册/运维/应急<span class="ref-crumbs__crumbs"><span class="ref-crumbs__item"><span class="ref-crumbs__marker">##</span><span class="ref-crumbs__name">应急响应</span><span class="ref-crumbs__sep">·</span></span><span class="ref-crumbs__item"><span class="ref-crumbs__marker">###</span><span class="ref-crumbs__name">回滚预案</span><span class="ref-crumbs__sep">·</span></span><span class="ref-crumbs__item"><span class="ref-crumbs__marker">####</span><span class="ref-crumbs__name">触发条件</span></span></span></div>
+    </button>
+    <button class="b3-list-item b3-list-item--two" type="button">
+        <div class="b3-list-item__first">
+            <svg class="b3-list-item__graphic"><use xlink:href="#iconParagraph"></use></svg>
+            <span class="b3-list-item__text">发布窗口与<mark>灰度</mark>节奏清单</span>
+        </div>
+        <div class="b3-list-item__meta b3-list-item__showall">产品手册/版本发布/规范<span class="ref-crumbs__crumbs"><span class="ref-crumbs__item"><span class="ref-crumbs__marker">##</span><span class="ref-crumbs__name">发布窗口</span></span></span></div>
+    </button>
+</div>
+<script src="icon.js"></script>
 </body>
 </html>
